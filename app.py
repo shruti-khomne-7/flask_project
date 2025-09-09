@@ -19,27 +19,28 @@ class Todo(db.Model):
 @app.route("/", methods=['GET', 'POST'])
 def home():
     if request.method == 'POST':
-        print(request.form['task'])
-    todo = Todo(task = "First Todo", desc="Start investing in stockmarket")
-    db.session.add(todo)
-    db.session.commit()
-    allTodo = Todo.query.all()  # Use the correct model name: Todo
+        task = request.form['task']
+        desc = request.form['desc']
+        todo = Todo(task=task, desc=desc)
+        db.session.add(todo)
+        db.session.commit()
+    
+    allTodo = Todo.query.all()
     return render_template('index.html', allTodo=allTodo)
-
 
 @app.route("/about")
 def about():
-    return "this is the about page"
+    return "This is the about page"
 
 @app.route("/contact")
 def contact():
-    return "this is the contact us page"
+    return "This is the contact us page"
 
 @app.route("/show")
 def products():
     allTodo = Todo.query.all()
     print(allTodo)
-    return 'this is products page'
+    return "This is products page"
 
 if __name__ == "__main__":
     with app.app_context():
