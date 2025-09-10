@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime 
 
@@ -16,31 +16,54 @@ class Todo(db.Model):
     def __repr__(self) -> str:
         return f"{self.sno} - {self.task}"
 
-@app.route("/", methods=['GET', 'POST'])
+@app.route('/', methods=['GET', 'POST'])
 def home():
     if request.method == 'POST':
         task = request.form['task']
         desc = request.form['desc']
         todo = Todo(task=task, desc=desc)
-        db.session.add(todo)
+        db.session.add(todo)  
         db.session.commit()
     
     allTodo = Todo.query.all()
     return render_template('index.html', allTodo=allTodo)
 
-@app.route("/about")
+@app.route('/home')
+def homee():
+    return redirect('/')
+
+@app.route('/about')
 def about():
-    return "This is the about page"
+    return "this is about page"
 
-@app.route("/contact")
-def contact():
-    return "This is the contact us page"
-
-@app.route("/show")
+@app.route('/show')
 def products():
     allTodo = Todo.query.all()
     print(allTodo)
     return "This is products page"
+
+@app.route('/delete/<int:sno>')
+def delete(sno):
+    todo = Todo.query.filter_by(sno=sno).first()
+    db.session.delete(todo)
+    db.session.commit()
+    return redirect('/')
+
+@app.route('/update/<int:sno>', methods=['GET', 'POST'])
+def update(sno):
+    if request.method == 'POST':
+        task = request.form['task']
+        desc = request.form['desc']
+        todo = Todo.query.filter_by(sno=sno).first()
+        todo.task = task
+        todo.desc = desc
+        db.session.add(todo)  
+        db.session.commit()
+        return redirect('/')
+    
+    todo = Todo.query.filter_by(sno=sno).first()
+    return render_template('update.html', todo=todo)
+
 
 if __name__ == "__main__":
     with app.app_context():
